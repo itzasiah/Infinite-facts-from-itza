@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite New Facts - AI-Powered Knowledge Engine</title>
+    <meta name="description" content="Generate surprising, lesser-known facts across any domain. Ready for content creation.">
+    
+    <!-- Open Graph for social sharing -->
+    <meta property="og:title" content="Infinite New Facts">
+    <meta property="og:description" content="Generate surprising, lesser-known facts across science, tech, medicine, and more.">
+    <meta property="og:type" content="website">
+    
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1e1e2e;
+            --bg-hover: #2a2a3e;
+            --text-primary: #f8f8fc;
+            --text-secondary: #a0a0b8;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --border: #2e2e40;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.04) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a0b0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        select:hover, select:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px var(--accent-glow);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn.loading {
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .generate-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Output Section */
+        .output-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .output-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), #a855f7);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .topic-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-hover);
+            padding: 0.4rem 0.875rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .content-block {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .block-label {
+            color: var(--accent);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .block-content {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .hook-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .narration-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .narration-line {
+            padding: 0.625rem 0.875rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .shots-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .shots-list li {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            display: flex;
+            gap: 0.875rem;
+            border: 1px solid var(--border);
+        }
+
+        .shot-number {
+            background: var(--accent);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .shot-details {
+            flex: 1;
+        }
+
+        .shot-time {
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .shot-visual {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .shot-audio {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        .text-overlay-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            margin: 0.2rem;
+            font-size: 0.8rem;
+        }
+
+        .overlay-time {
+            color: var(--accent);
+            font-weight: 600;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* Prompt Section */
+        .prompt-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .prompt-header {
+            background: rgba(99, 102, 241, 0.08);
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .prompt-header:hover {
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        .prompt-title {
+            font-weight: 700;
+            color: var(--accent-hover);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .prompt-badge {
+            background: var(--accent);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .prompt-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .prompt-content.expanded {
+            max-height: 1500px;
+        }
+
+        .prompt-inner {
+            padding: 1.25rem;
+        }
+
+        .prompt-text {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            width: 100%;
+            margin-top: 0.875rem;
+            padding: 0.625rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .chevron {
+            transition: transform 0.3s;
+            color: var(--accent);
+            font-size: 0.8rem;
+        }
+
+        .chevron.rotated {
+            transform: rotate(180deg);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Mobile */
+        @media (max-width: 640px) {
+            h1 { font-size: 2rem; }
+            .control-panel { padding: 1.25rem; }
+            .result-card { padding: 1.25rem; }
+            .hook-text { font-size: 1.15rem; }
+            .shots-list li { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Infinite New Facts</h1>
+            <p class="subtitle">Generate surprising, lesser-known facts for content creation</p>
+        </header>
+
+        <!-- Controls -->
+        <div class="control-panel">
+            <div class="form-group">
+                <label for="modeSelect">Output Format</label>
+                <select id="modeSelect">
+                    <option value="text">📄 Text Fact — Quick read</option>
+                    <option value="script">🎬 Video Script — With narration & visuals</option>
+                    <option value="full">🎥 Full Video Plan — Complete production</option>
+                </select>
+            </div>
+            <button class="generate-btn" id="generateBtn" onclick="generateContent()">
+                ✨ Generate New Fact
+            </button>
+        </div>
+
+        <!-- Output -->
+        <div id="outputSection" class="output-section">
+            <div class="result-card" id="resultCard"></div>
+
+            <div class="prompt-section">
+                <div class="prompt-header" onclick="togglePrompt()">
+                    <span class="prompt-title">
+                        <span>📝</span>
+                        <span>View AI Prompt</span>
+                        <span class="prompt-badge">COPY TO KIMI</span>
+                    </span>
+                    <span class="chevron" id="chevron">▼</span>
+                </div>
+                <div class="prompt-content" id="promptContent">
+                    <div class="prompt-inner">
+                        <div class="prompt-text" id="promptText"></div>
+                        <button class="copy-btn" id="copyBtn" onclick="copyPrompt(event)">
+                            📋 Copy Prompt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Press <strong>Space</strong> to generate • 
+            <a href="#" onclick="togglePrompt(); return false;">View Prompt</a> for AI integration
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const TOPICS = [
+            "emerging tech", "weird science", "space", "medicine", "AI",
+            "energy", "materials", "biology", "psychology", "global infrastructure",
+            "climate tech", "cryptic discoveries"
+        ];
+
+        const CONTENT_PROMPT = `You are a "New Facts Engine" that generates surprising, lesser-known facts.
+
+CRITICAL RULES:
+- Focus on NEW discoveries, recent breakthroughs, or obscure knowledge
+- Avoid: common trivia, things everyone knows
+- Prioritize: cutting-edge science, weird phenomena, counterintuitive findings
+- Must be factual and grounded in reality
+- Generate exactly 1 result per request
+
+OUTPUT FORMAT:`;
+
+        const MODE_INSTRUCTIONS = {
+            text: `HOOK: One attention-grabbing sentence (max 15 words)
+FACT: 2-3 sentences explaining the discovery
+WHY IT MATTERS: 1-2 sentences on implications`,
+
+            script: `HOOK: One viral opening line (max 12 words)
+NARRATION: 3-6 short lines of spoken script
+WHY IT MATTERS: One line on bigger picture
+ON-SCREEN TEXT: 2-3 text overlays (ALL CAPS)
+VISUALS: Description of what to show`,
+
+            full: `HOOK: Viral opening (max 10 words)
+NARRATION SCRIPT: Full script, 30-60 seconds
+SHOT-BY-SHOT PLAN: 4-8 shots with duration, visual, audio
+TEXT OVERLAYS: List with timing
+SOUND/MUSIC: Audio mood description`
+        };
+
+        // Sample responses database
+        const RESPONSES = {
+            "emerging tech": {
+                text: {
+                    hook: "Your next password might be your heartbeat.",
+                    fact: "Cardiac rhythm authentication uses your heart's unique electrical signature—more secure than fingerprints and impossible to steal remotely. The ECG pattern stays consistent even if your heart rate changes.",
+                    whyItMatters: "This could eliminate passwords entirely while being more secure than any current biometric system."
+                },
+                script: {
+                    hook: "This computer runs on water droplets.",
+                    narration: [
+                        "MIT built a computer that uses water, not silicon.",
+                        "Droplets navigate microscopic channels, representing 1s and 0s.",
+                        "No electricity needed—just gravity and surface tension.",
+                        "The applications for biological computing are staggering."
+                    ],
+                    whyItMatters: "Water-based computing could enable computers inside the human body powered by biology itself.",
+                    onScreenText: ["WATER COMPUTING", "NO ELECTRICITY", "MIT 2024"],
+                    visuals: "Slow-motion water droplets in microfluidic channels, comparison with silicon chips"
+                },
+                full: {
+                    hook: "This computer runs on water.",
+                    narrationScript: "What if I told you the computer of the future doesn't use silicon? MIT engineers created a computer using water droplets. No electricity, no heat—just gravity and surface tension guiding droplets through microscopic mazes. Each droplet represents a bit. When they collide, they compute. It sounds impossible, but it's real—and it could change everything.",
+                    shots: [
+                        { duration: "0:00-0:03", visual: "Water droplet falling in slow motion", audio: "Droplet sound, mysterious tone" },
+                        { duration: "0:03-0:10", visual: "Microfluidic chip with droplets navigating", audio: "Hook narration" },
+                        { duration: "0:10-0:20", visual: "Split: hot silicon chip vs cool water chip", audio: "No electricity explanation" },
+                        { duration: "0:20-0:30", visual: "Animation of droplets computing", audio: "How it works" },
+                        { duration: "0:30-0:45", visual: "Medical applications visualization", audio: "Biological computing potential" }
+                    ],
+                    textOverlays: [
+                        { time: "0:03", text: "WATER COMPUTING" },
+                        { time: "0:15", text: "NO ELECTRICITY" },
+                        { time: "0:35", text: "FUTURE IS WET" }
+                    ],
+                    soundMusic: "Minimalist electronic with organic water sounds. Clean, futuristic, slightly mysterious."
+                }
+            },
+            "space": {
+                text: {
+                    hook: "There's a planet where it rains glass sideways.",
+                    fact: "HD 189733b is a deep blue gas giant where temperatures reach 1,800°F. Silic
